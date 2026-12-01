@@ -250,6 +250,7 @@ export default function Home() {
                  <ul className="text-sm text-gray-300 mb-8 space-y-4 flex-1">
                      <li className="flex gap-3 items-center"><CheckCircle size={18} className="text-purple-500"/> Fundamental Marketing Courses</li>
                      <li className="flex gap-3 items-center"><CheckCircle size={18} className="text-purple-500"/> 60% Direct Commission</li>
+                     <li className="flex gap-3 items-center"><CheckCircle size={18} className="text-purple-500"/> 3% Prime Store Merch Commission</li>
                      <li className="flex gap-3 items-center"><CheckCircle size={18} className="text-purple-500"/> Standard Support</li>
                      <li className="flex gap-3 items-center text-gray-600"><CheckCircle size={18} className="text-gray-700"/> No Pro Courses</li>
                  </ul>
@@ -280,6 +281,7 @@ export default function Home() {
                  <ul className="text-sm text-white mb-8 space-y-4 flex-1">
                      <li className="flex gap-3 items-center"><CheckCircle size={18} className="text-yellow-400"/> All Starter Courses + Premium Library</li>
                      <li className="flex gap-3 items-center"><CheckCircle size={18} className="text-yellow-400"/> Flat ₹300 Direct Commission</li>
+                     <li className="flex gap-3 items-center"><CheckCircle size={18} className="text-yellow-400"/> 6% Prime Store Merch Commission</li>
                      <li className="flex gap-3 items-center"><CheckCircle size={18} className="text-yellow-400"/> Cashback & Weekly Bonuses</li>
                      <li className="flex gap-3 items-center"><CheckCircle size={18} className="text-yellow-400"/> Priority 24/7 Support</li>
                  </ul>

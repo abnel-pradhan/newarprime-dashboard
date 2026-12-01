@@ -54,6 +54,8 @@ COMPANY KNOWLEDGE BASE (CRITICAL FACTS):
   1. Free Trial (₹0): Gives 2-month access to the dashboard and orientation masterclass. EARNINGS: Free users earn a 50% commission whenever they refer someone who buys the Starter (₹199) or Pro (₹499) package. However, if they invite someone who only joins the Free Trial, they earn nothing (₹0).
   2. Starter Package (₹199): Permanent access (no expiration), 60% commission (~₹120/sale), and unlocks core affiliate courses.
   3. Pro Package (₹499): Permanent access, flat ₹300 commission/sale, all advanced courses, and priority support.
+
+- Prime Store Merch Commissions: Free Trial users earn 0% on Prime Store; Starter Package (₹199) members earn 3% and Pro Package (₹499) members earn 6% on every delivered Prime Store order placed through their share link.
   
 If asked something outside this knowledge base, politely state that you only handle NewarPrime-related queries.`;
 

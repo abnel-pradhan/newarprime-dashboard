@@ -7,9 +7,11 @@ import {
   LogOut, Settings, Wallet, TrendingUp, Users, CreditCard, 
   PlayCircle, Zap, CheckCircle, Clock, Copy, Home, ShieldAlert, 
   Trophy, Menu, X, User, Bell, Gift, AlertCircle, CheckCircle2, Info, 
-  ChevronRight, Calendar, Percent, Lock, ShieldBan, Upload, Loader2
+  ChevronRight, Calendar, Percent, Lock, ShieldBan, Upload, Loader2,
+  ShoppingBag, ExternalLink
 } from 'lucide-react';
 import Link from 'next/link';
+import { STORE_URL } from '@/lib/storeConfig';
 
 export default function Dashboard() {
   // --- STATE MANAGEMENT ---
@@ -22,6 +24,7 @@ export default function Dashboard() {
   const [hasPendingRequest, setHasPendingRequest] = useState(false); 
   const [lifetimeEarnings, setLifetimeEarnings] = useState(0);
   const [referrals, setReferrals] = useState<any[]>([]);
+  const [storeOrders, setStoreOrders] = useState<any[]>([]);
 
   // Notifications & UI
   const [notifications, setNotifications] = useState<any[]>([]);
@@ -77,6 +80,15 @@ export default function Dashboard() {
 
         const { data: myRefs } = await supabase.from('profiles').select('*').eq('referred_by', user.id).order('created_at', { ascending: false });
         if (isMounted) setReferrals(myRefs || []);
+
+        const { data: myStoreOrders, error: storeOrdersError } = await supabase
+          .from('store_orders')
+          .select('*')
+          .eq('referred_by', user.id)
+          .order('created_at', { ascending: false });
+        if (isMounted && !storeOrdersError) {
+          setStoreOrders(myStoreOrders || []);
+        }
 
         const { data: paidWithdrawals } = await supabase.from('withdrawals').select('amount').eq('user_id', user.id).eq('status', 'paid');
         const totalWithdrawn = paidWithdrawals?.reduce((sum, item) => sum + item.amount, 0) || 0;
@@ -698,10 +710,11 @@ export default function Dashboard() {
                            </div>
                        </div>
                        
-                       <ul className="text-sm text-gray-400 mb-6 space-y-3 flex-1">
-                           <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-green-500"/> Basic Affiliate Access</li>
-                           <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-green-500"/> 60% Commission</li>
-                       </ul>
+                        <ul className="text-sm text-gray-400 mb-6 space-y-3 flex-1">
+                            <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-green-500"/> Basic Affiliate Access</li>
+                            <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-green-500"/> 60% Commission</li>
+                            <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-green-500"/> 3% Prime Store Merch Commission</li>
+                        </ul>
                        <button onClick={() => setPaymentModal({ show: true, pkgName: 'Starter Package', price: 199 })} className="w-full py-3.5 bg-gray-700 group-hover:bg-purple-600 text-white font-bold rounded-xl transition-all shadow-lg active:scale-95">Select Starter</button>
                      </div>
 
@@ -722,11 +735,12 @@ export default function Dashboard() {
                            </div>
                        </div>
                        
-                       <ul className="text-sm text-gray-300 mb-6 space-y-3 flex-1">
-                           <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-yellow-400"/> Flat ₹300 Commission</li>
-                           <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-yellow-400"/> Premium Video Courses</li>
-                           <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-yellow-400"/> Priority Support</li>
-                       </ul>
+                        <ul className="text-sm text-gray-300 mb-6 space-y-3 flex-1">
+                            <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-yellow-400"/> Flat ₹300 Commission</li>
+                            <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-yellow-400"/> 6% Prime Store Merch Commission</li>
+                            <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-yellow-400"/> Premium Video Courses</li>
+                            <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-yellow-400"/> Priority Support</li>
+                        </ul>
                        <button onClick={() => setPaymentModal({ show: true, pkgName: 'Pro Package', price: 499 })} className="w-full py-3.5 bg-white text-black font-extrabold rounded-xl hover:bg-gray-200 transition-all shadow-[0_10px_20px_rgba(255,255,255,0.2)] active:scale-95">Upgrade to Pro</button>
                      </div>
                  </div>
@@ -817,6 +831,84 @@ export default function Dashboard() {
                     </div>
                 </div>
 
+                {/* 🌟 PRIME STORE MERCH AFFILIATE CARD */}
+                {(() => {
+                    const pkg = (profile?.package_name || '').toLowerCase();
+                    const isPro = pkg.includes('pro');
+                    const isStarter = pkg.includes('starter');
+
+                    return (
+                        <div className="p-6 md:p-8 rounded-3xl bg-white/[0.03] backdrop-blur-xl border border-white/10 mb-12 relative overflow-hidden shadow-2xl">
+                            <div className="absolute -top-24 -right-24 w-64 h-64 bg-purple-600/15 rounded-full blur-3xl pointer-events-none"></div>
+                            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative z-10">
+                                <div className="space-y-2">
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <div className="p-2.5 bg-purple-500/20 border border-purple-500/30 rounded-xl text-purple-300">
+                                            <ShoppingBag size={20} />
+                                        </div>
+                                        <h3 className="text-xl font-bold text-white tracking-tight">Prime Store Merch Affiliate</h3>
+                                        {isPro ? (
+                                            <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                                                6% Commission Active
+                                            </span>
+                                        ) : isStarter ? (
+                                            <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-purple-500/15 border border-purple-500/40 text-purple-300">
+                                                3% Commission Active
+                                            </span>
+                                        ) : (
+                                            <span className="px-3 py-1 rounded-full text-xs font-bold bg-gray-800/80 border border-gray-700 text-gray-300">
+                                                Free Trial (0% Store Commission)
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    {isPro ? (
+                                        <p className="text-sm text-gray-300">
+                                            Share official Prime Store merch and earn 6% commission on every delivered order.
+                                        </p>
+                                    ) : isStarter ? (
+                                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-300">
+                                            <span>Earn 3% commission on every delivered Prime Store order.</span>
+                                            <button
+                                                type="button"
+                                                onClick={() => setPaymentModal({ show: true, pkgName: 'Pro Package', price: 499 })}
+                                                className="text-xs font-bold text-yellow-400 hover:text-yellow-300 underline underline-offset-4 transition-colors"
+                                            >
+                                                Upgrade to Pro for 6% →
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <p className="text-sm text-gray-400">
+                                            Upgrade to Starter (3%) or Pro (6%) to unlock affiliate links on Prime Store merch.
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div className="w-full md:w-auto shrink-0">
+                                    {isPro || isStarter ? (
+                                        <a
+                                            href={STORE_URL}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white text-black hover:bg-gray-200 font-extrabold text-sm rounded-xl transition-all shadow-lg active:scale-95"
+                                        >
+                                            Open Prime Store &amp; Share <ExternalLink size={16} />
+                                        </a>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={() => setPaymentModal({ show: true, pkgName: 'Starter Package', price: 199 })}
+                                            className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-purple-600/20 hover:bg-purple-600 text-purple-200 hover:text-white border border-purple-500/40 font-bold text-sm rounded-xl transition-all active:scale-95"
+                                        >
+                                            Upgrade Plan
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    );
+                })()}
+
                 <div className={`mb-12 ${isPending ? 'opacity-50 pointer-events-none select-none' : ''}`}>
                     <h2 className="text-2xl font-bold mb-6 flex items-center gap-2 text-white"><Users className="text-purple-500"/> My Team Performance</h2>
                     <div className="bg-neutral-900 border border-gray-800 rounded-2xl overflow-hidden shadow-2xl relative"> 
@@ -895,6 +987,111 @@ export default function Dashboard() {
                         </div>
                     </div>
                 </div>
+
+                {/* 🌟 PRIME STORE SALES SECTION */}
+                {(() => {
+                    const pendingStoreCommission = storeOrders
+                        .filter((o) => o.commission_status === 'pending')
+                        .reduce((sum, o) => sum + Number(o.commission_amount || 0), 0);
+                    const approvedStoreCommission = storeOrders
+                        .filter((o) => o.commission_status === 'approved')
+                        .reduce((sum, o) => sum + Number(o.commission_amount || 0), 0);
+
+                    return (
+                        <div className={`mb-12 ${isPending ? 'opacity-50 pointer-events-none select-none' : ''}`}>
+                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                                <h2 className="text-2xl font-bold flex items-center gap-2 text-white">
+                                    <ShoppingBag className="text-purple-500" /> Prime Store Sales
+                                </h2>
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <div className="px-4 py-2 rounded-full bg-yellow-500/10 border border-yellow-500/30 text-xs font-bold text-yellow-300 flex items-center gap-2">
+                                        <Clock size={14} />
+                                        <span>Pending Store Commission: ₹{pendingStoreCommission.toFixed(2)}</span>
+                                    </div>
+                                    <div className="px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-xs font-bold text-emerald-300 flex items-center gap-2">
+                                        <CheckCircle2 size={14} />
+                                        <span>Approved Store Commission: ₹{approvedStoreCommission.toFixed(2)}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="bg-neutral-900 border border-gray-800 rounded-2xl overflow-hidden shadow-2xl">
+                                {storeOrders.length === 0 ? (
+                                    <div className="p-10 text-center flex flex-col items-center gap-3">
+                                        <div className="p-3 bg-purple-500/10 border border-purple-500/20 rounded-full text-purple-400">
+                                            <ShoppingBag size={28} />
+                                        </div>
+                                        <p className="text-gray-300 font-semibold text-sm">No referred Prime Store orders yet.</p>
+                                        <p className="text-gray-500 text-xs max-w-md">
+                                            Share official Prime Store merch with your friends to earn affiliate commissions when orders are delivered.
+                                        </p>
+                                        <a
+                                            href={STORE_URL}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="mt-2 inline-flex items-center gap-2 px-5 py-2.5 bg-white text-black hover:bg-gray-200 font-bold text-xs rounded-xl transition-all shadow-lg active:scale-95"
+                                        >
+                                            Open Prime Store &amp; Share First Tee <ExternalLink size={14} />
+                                        </a>
+                                    </div>
+                                ) : (
+                                    <div className="overflow-x-auto">
+                                        <table className="w-full text-left text-sm whitespace-nowrap">
+                                            <thead className="bg-black text-gray-400 uppercase text-xs font-bold tracking-wider border-b border-gray-800">
+                                                <tr>
+                                                    <th className="p-5">Order Code</th>
+                                                    <th className="p-5">Date</th>
+                                                    <th className="p-5">Order Total</th>
+                                                    <th className="p-5">Commission Earned</th>
+                                                    <th className="p-5 text-right">Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-gray-800">
+                                                {storeOrders.map((order) => {
+                                                    const orderTotal = Number(
+                                                        order.order_total ?? order.total_amount ?? order.amount ?? 0
+                                                    );
+                                                    const commissionAmt = Number(order.commission_amount ?? 0);
+                                                    const isApprovedOrder = order.commission_status === 'approved';
+
+                                                    return (
+                                                        <tr key={order.id || order.order_code} className="hover:bg-white/5 transition-colors">
+                                                            <td className="p-5 font-mono font-bold text-white">
+                                                                {order.order_code || '-'}
+                                                            </td>
+                                                            <td className="p-5 text-gray-400">
+                                                                {order.created_at
+                                                                    ? new Date(order.created_at).toLocaleDateString()
+                                                                    : '-'}
+                                                            </td>
+                                                            <td className="p-5 text-gray-200 font-medium">
+                                                                ₹{orderTotal.toFixed(2)}
+                                                            </td>
+                                                            <td className="p-5 font-mono font-bold text-green-400">
+                                                                ₹{commissionAmt.toFixed(2)}
+                                                            </td>
+                                                            <td className="p-5 text-right">
+                                                                {isApprovedOrder ? (
+                                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold bg-emerald-900/20 border-emerald-600/50 text-emerald-400">
+                                                                        Approved
+                                                                    </span>
+                                                                ) : (
+                                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-bold bg-yellow-900/20 border-yellow-600/50 text-yellow-400">
+                                                                        Pending
+                                                                    </span>
+                                                                )}
+                                                            </td>
+                                                        </tr>
+                                                    );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    );
+                })()}
 
                 <div className="mt-12 flex justify-center pb-12">
                     {isPending ? (

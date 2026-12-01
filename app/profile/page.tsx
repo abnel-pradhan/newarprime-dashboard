@@ -535,6 +535,7 @@ export default function ProfilePage() {
                        <ul className="text-sm text-gray-400 mb-6 space-y-3 flex-1">
                            <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-green-500"/> Basic Affiliate Access</li>
                            <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-green-500"/> 60% Commission</li>
+                           <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-green-500"/> 3% Prime Store Merch Commission</li>
                        </ul>
                        <button onClick={() => setPaymentModal({ show: true, pkgName: 'Starter Package', price: 199 })} className="w-full py-3.5 bg-gray-700 group-hover:bg-purple-600 text-white font-bold rounded-xl transition-all shadow-lg active:scale-95">Select Starter</button>
                      </div>
@@ -557,6 +558,7 @@ export default function ProfilePage() {
                        
                        <ul className="text-sm text-gray-300 mb-6 space-y-3 flex-1">
                            <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-yellow-400"/> Flat ₹300 Commission</li>
+                           <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-yellow-400"/> 6% Prime Store Merch Commission</li>
                            <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-yellow-400"/> Premium Video Courses</li>
                            <li className="flex gap-2 items-center"><CheckCircle size={16} className="text-yellow-400"/> Priority Support</li>
                        </ul>
