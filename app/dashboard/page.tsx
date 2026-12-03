@@ -56,16 +56,6 @@ export default function Dashboard() {
         setUser(user);
 
         const { data: profileData } = await supabase.from('profiles').select('*').eq('id', user.id).single();
-        
-        // --- 🌟 NEW: FREE TIER EXPIRATION GUARD ---
-        if (profileData?.package_name === 'free' && profileData?.plan_expires_at) {
-            const isExpired = new Date(profileData.plan_expires_at) < new Date();
-            if (isExpired) {
-                // Instantly redirects expired users away from the dashboard
-                return router.push('/#pricing'); 
-            }
-        }
-        // ------------------------------------------
 
         if (isMounted) setProfile(profileData);
 
@@ -670,6 +660,32 @@ export default function Dashboard() {
         {/* ACTIVATION SECTION */}
         {(!isApproved && !isPending) && (
               <>
+              <div className="mb-8 p-6 md:p-8 rounded-3xl bg-white/[0.03] backdrop-blur-xl border border-purple-500/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-2xl">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-300 text-[10px] font-black uppercase tracking-widest mb-2">
+                    <Zap size={12} className="text-yellow-400" /> Action Required
+                  </span>
+                  <h2 className="text-2xl font-bold text-white">Activate Your Package</h2>
+                  <p className="text-sm text-gray-400 mt-1">
+                    Choose a package below to unlock your affiliate dashboard, courses, and Prime Store commissions.
+                  </p>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto shrink-0">
+                  <button
+                    onClick={() => setPaymentModal({ show: true, pkgName: 'Starter Package', price: 199 })}
+                    className="px-6 py-3 bg-gray-800 hover:bg-purple-600 text-white font-bold text-sm rounded-xl border border-gray-700 transition-all shadow-lg active:scale-95"
+                  >
+                    Pay Starter (₹199)
+                  </button>
+                  <button
+                    onClick={() => setPaymentModal({ show: true, pkgName: 'Pro Package', price: 499 })}
+                    className="px-6 py-3 bg-white hover:bg-gray-200 text-black font-extrabold text-sm rounded-xl transition-all shadow-lg active:scale-95"
+                  >
+                    Pay Pro (₹499)
+                  </button>
+                </div>
+              </div>
+
               {/* ✨ PREMIUM UI PRICING CARDS - NOW 3 COLUMNS */}
                  <div className="grid md:grid-cols-3 gap-10 md:gap-6 max-w-6xl mx-auto items-stretch">
                      

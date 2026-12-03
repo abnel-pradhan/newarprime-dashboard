@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { User, Mail, Lock, Gift, ArrowRight, Phone, Loader2, ShieldCheck, Eye, EyeOff, Zap, Clock } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import PackageCheckoutCard from '@/components/PackageCheckoutCard';
 
 function RegisterForm() {
   const [fullName, setFullName] = useState('');
@@ -14,6 +15,8 @@ function RegisterForm() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [referralCode, setReferralCode] = useState('');
   const [loading, setLoading] = useState(false);
+  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [loggedInUser, setLoggedInUser] = useState<{ id: string; email?: string } | null>(null);
   
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -29,9 +32,27 @@ function RegisterForm() {
     if (ref) setReferralCode(ref);
 
     // 🌟 NEW: Get the plan from the URL parameters
-    const plan = searchParams.get('plan');
+    const plan = (searchParams.get('plan') || '').toLowerCase();
     if (plan) setSelectedPlan(plan);
-  }, [searchParams]);
+
+    let isMounted = true;
+    const checkSession = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!isMounted) return;
+      if (user) {
+        const isPaidPlan = plan === 'basic' || plan === 'starter' || plan === 'pro';
+        if (isPaidPlan) {
+          setLoggedInUser({ id: user.id, email: user.email });
+        } else {
+          router.replace('/dashboard');
+          return;
+        }
+      }
+      setCheckingAuth(false);
+    };
+    checkSession();
+    return () => { isMounted = false; };
+  }, [searchParams, router]);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -137,6 +158,27 @@ function RegisterForm() {
         setLoading(false);
     }
   };
+
+  if (checkingAuth) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#050505]">
+        <Loader2 className="animate-spin text-purple-500" size={32} />
+      </div>
+    );
+  }
+
+  if (
+    loggedInUser &&
+    (selectedPlan === 'basic' || selectedPlan === 'starter' || selectedPlan === 'pro')
+  ) {
+    return (
+      <PackageCheckoutCard
+        userId={loggedInUser.id}
+        userEmail={loggedInUser.email}
+        planParam={selectedPlan}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#050505] p-4 font-sans relative overflow-hidden py-12">

@@ -1,6 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { supabase } from '@/lib/supabaseClient';
 import { 
   ArrowRight, Zap, Shield, Users, Star, CheckCircle, 
   LayoutDashboard, ShieldCheck, Banknote, Clock, PlayCircle, Trophy, TrendingUp,
@@ -12,6 +13,17 @@ import FadeIn from '@/components/FadeIn';
 
 export default function Home() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (isMounted && user) {
+        setIsLoggedIn(true);
+      }
+    });
+    return () => { isMounted = false; };
+  }, []);
 
   return (
     <div className="min-h-screen bg-black text-white font-sans selection:bg-purple-500 selection:text-white relative overflow-hidden">
@@ -225,7 +237,7 @@ export default function Home() {
                      <li className="flex gap-3 items-center text-gray-600"><CheckCircle size={18} className="text-gray-700"/> No Priority Support</li>
                  </ul>
                  {/* This redirects to your registration page where we will handle the "Free" assignment */}
-                 <Link href="/register?plan=free" className="w-full py-4 bg-gray-800 hover:bg-gray-700 text-white font-bold rounded-xl transition-all text-center shadow-lg active:scale-95">Start for Free</Link>
+                 <Link href={isLoggedIn ? "/dashboard" : "/register?plan=free"} className="w-full py-4 bg-gray-800 hover:bg-gray-700 text-white font-bold rounded-xl transition-all text-center shadow-lg active:scale-95">Start for Free</Link>
                </div>
              </FadeIn>
 
@@ -254,7 +266,7 @@ export default function Home() {
                      <li className="flex gap-3 items-center"><CheckCircle size={18} className="text-purple-500"/> Standard Support</li>
                      <li className="flex gap-3 items-center text-gray-600"><CheckCircle size={18} className="text-gray-700"/> No Pro Courses</li>
                  </ul>
-                 <Link href="/register?plan=starter" className="w-full py-4 bg-purple-600/20 hover:bg-purple-600 text-purple-300 hover:text-white font-bold rounded-xl transition-all text-center shadow-lg active:scale-95 border border-purple-500/30">Start Basic</Link>
+                 <Link href={isLoggedIn ? "/checkout?plan=starter" : "/register?plan=starter"} className="w-full py-4 bg-purple-600/20 hover:bg-purple-600 text-purple-300 hover:text-white font-bold rounded-xl transition-all text-center shadow-lg active:scale-95 border border-purple-500/30">Start Basic</Link>
                </div>
              </FadeIn>
 
@@ -285,7 +297,7 @@ export default function Home() {
                      <li className="flex gap-3 items-center"><CheckCircle size={18} className="text-yellow-400"/> Cashback & Weekly Bonuses</li>
                      <li className="flex gap-3 items-center"><CheckCircle size={18} className="text-yellow-400"/> Priority 24/7 Support</li>
                  </ul>
-                 <Link href="/register?plan=pro" className="w-full py-4 bg-white text-black font-extrabold rounded-xl hover:bg-gray-200 transition-all shadow-[0_10px_20px_rgba(255,255,255,0.2)] text-center active:scale-95">Upgrade to Pro</Link>
+                 <Link href={isLoggedIn ? "/checkout?plan=pro" : "/register?plan=pro"} className="w-full py-4 bg-white text-black font-extrabold rounded-xl hover:bg-gray-200 transition-all shadow-[0_10px_20px_rgba(255,255,255,0.2)] text-center active:scale-95">Upgrade to Pro</Link>
                </div>
              </FadeIn>
           </div>

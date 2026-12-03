@@ -55,8 +55,13 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL('/login', request.url))
   }
 
-  // If session exists, block access to login/register
-  if (session && (
+  // If session exists, block access to login/register (unless /register has a paid plan param)
+  const planParam = request.nextUrl.searchParams.get('plan')?.toLowerCase();
+  const isPaidPlanRegister =
+    request.nextUrl.pathname === '/register' &&
+    (planParam === 'basic' || planParam === 'starter' || planParam === 'pro');
+
+  if (session && !isPaidPlanRegister && (
       request.nextUrl.pathname === '/login' || 
       request.nextUrl.pathname === '/register'
   )) {
