@@ -818,77 +818,90 @@ export default function Dashboard() {
                 {/* 🌟 PRIME STORE MERCH AFFILIATE CARD */}
                 {(() => {
                     const pkg = (profile?.package_name || '').toLowerCase();
-                    const isPro = pkg.includes('pro');
-                    const isStarter = pkg.includes('starter');
+                    const isVerified = isApproved && !isPending;
+                    const isPro = isVerified && pkg.includes('pro');
+                    const isStarter = isVerified && pkg.includes('starter');
 
                     return (
                         <div className="p-6 md:p-8 rounded-3xl bg-white/[0.03] backdrop-blur-xl border border-white/10 mb-12 relative overflow-hidden shadow-2xl">
                             <div className="absolute -top-24 -right-24 w-64 h-64 bg-purple-600/15 rounded-full blur-3xl pointer-events-none"></div>
-                            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative z-10">
-                                <div className="space-y-2">
-                                    <div className="flex flex-wrap items-center gap-3">
-                                        <div className="p-2.5 bg-purple-500/20 border border-purple-500/30 rounded-xl text-purple-300">
-                                            <ShoppingBag size={20} />
+                            {isPending || !isApproved ? (
+                                <div className="flex flex-col items-center justify-center text-center py-4 relative z-10">
+                                    <div className="p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-full text-yellow-400 mb-3">
+                                        <Lock size={24} />
+                                    </div>
+                                    <h3 className="text-lg font-bold text-white mb-1">Prime Store Affiliate Locked</h3>
+                                    <p className="text-sm text-gray-300 max-w-lg">
+                                        Your up to 10% merch commission unlocks once your payment is approved.
+                                    </p>
+                                </div>
+                            ) : (
+                                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 relative z-10">
+                                    <div className="space-y-2">
+                                        <div className="flex flex-wrap items-center gap-3">
+                                            <div className="p-2.5 bg-purple-500/20 border border-purple-500/30 rounded-xl text-purple-300">
+                                                <ShoppingBag size={20} />
+                                            </div>
+                                            <h3 className="text-xl font-bold text-white tracking-tight">Prime Store Merch Affiliate</h3>
+                                            {isPro ? (
+                                                <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                                                    6% Commission Active
+                                                </span>
+                                            ) : isStarter ? (
+                                                <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-purple-500/15 border border-purple-500/40 text-purple-300">
+                                                    3% Commission Active
+                                                </span>
+                                            ) : (
+                                                <span className="px-3 py-1 rounded-full text-xs font-bold bg-gray-800/80 border border-gray-700 text-gray-300">
+                                                    Free Trial (0% Store Commission)
+                                                </span>
+                                            )}
                                         </div>
-                                        <h3 className="text-xl font-bold text-white tracking-tight">Prime Store Merch Affiliate</h3>
+
                                         {isPro ? (
-                                            <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
-                                                6% Commission Active
-                                            </span>
+                                            <p className="text-sm text-gray-300">
+                                                Share official Prime Store merch and earn 6% commission on every delivered order.
+                                            </p>
                                         ) : isStarter ? (
-                                            <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-purple-500/15 border border-purple-500/40 text-purple-300">
-                                                3% Commission Active
-                                            </span>
+                                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-300">
+                                                <span>Earn 3% commission on every delivered Prime Store order.</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setPaymentModal({ show: true, pkgName: 'Pro Package', price: 499 })}
+                                                    className="text-xs font-bold text-yellow-400 hover:text-yellow-300 underline underline-offset-4 transition-colors"
+                                                >
+                                                    Upgrade to Pro for 6% →
+                                                </button>
+                                            </div>
                                         ) : (
-                                            <span className="px-3 py-1 rounded-full text-xs font-bold bg-gray-800/80 border border-gray-700 text-gray-300">
-                                                Free Trial (0% Store Commission)
-                                            </span>
+                                            <p className="text-sm text-gray-400">
+                                                Upgrade to Starter (3%) or Pro (6%) to unlock affiliate links on Prime Store merch.
+                                            </p>
                                         )}
                                     </div>
 
-                                    {isPro ? (
-                                        <p className="text-sm text-gray-300">
-                                            Share official Prime Store merch and earn 6% commission on every delivered order.
-                                        </p>
-                                    ) : isStarter ? (
-                                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-300">
-                                            <span>Earn 3% commission on every delivered Prime Store order.</span>
+                                    <div className="w-full md:w-auto shrink-0">
+                                        {isPro || isStarter ? (
+                                            <a
+                                                href={STORE_URL}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white text-black hover:bg-gray-200 font-extrabold text-sm rounded-xl transition-all shadow-lg active:scale-95"
+                                            >
+                                                Open Prime Store &amp; Share <ExternalLink size={16} />
+                                            </a>
+                                        ) : (
                                             <button
                                                 type="button"
-                                                onClick={() => setPaymentModal({ show: true, pkgName: 'Pro Package', price: 499 })}
-                                                className="text-xs font-bold text-yellow-400 hover:text-yellow-300 underline underline-offset-4 transition-colors"
+                                                onClick={() => setPaymentModal({ show: true, pkgName: 'Starter Package', price: 199 })}
+                                                className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-purple-600/20 hover:bg-purple-600 text-purple-200 hover:text-white border border-purple-500/40 font-bold text-sm rounded-xl transition-all active:scale-95"
                                             >
-                                                Upgrade to Pro for 6% →
+                                                Upgrade Plan
                                             </button>
-                                        </div>
-                                    ) : (
-                                        <p className="text-sm text-gray-400">
-                                            Upgrade to Starter (3%) or Pro (6%) to unlock affiliate links on Prime Store merch.
-                                        </p>
-                                    )}
+                                        )}
+                                    </div>
                                 </div>
-
-                                <div className="w-full md:w-auto shrink-0">
-                                    {isPro || isStarter ? (
-                                        <a
-                                            href={STORE_URL}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-white text-black hover:bg-gray-200 font-extrabold text-sm rounded-xl transition-all shadow-lg active:scale-95"
-                                        >
-                                            Open Prime Store &amp; Share <ExternalLink size={16} />
-                                        </a>
-                                    ) : (
-                                        <button
-                                            type="button"
-                                            onClick={() => setPaymentModal({ show: true, pkgName: 'Starter Package', price: 199 })}
-                                            className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-purple-600/20 hover:bg-purple-600 text-purple-200 hover:text-white border border-purple-500/40 font-bold text-sm rounded-xl transition-all active:scale-95"
-                                        >
-                                            Upgrade Plan
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
+                            )}
                         </div>
                     );
                 })()}
