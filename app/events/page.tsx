@@ -9,6 +9,8 @@ import {
   Crown, ShieldCheck, User, ExternalLink, Loader2
 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { isFreeTrialExpiredProfile } from '@/lib/trialGuard';
+import TrialExpiredLockScreen from '@/components/TrialExpiredLockScreen';
 
 export default function EventsPage() {
   const [loading, setLoading] = useState(true);
@@ -27,7 +29,7 @@ export default function EventsPage() {
       try {
         const { data: { user } } = await supabase.auth.getUser();
         if (user) {
-          const { data: profileData } = await supabase.from('profiles').select('is_active, package_name').eq('id', user.id).single();
+          const { data: profileData } = await supabase.from('profiles').select('is_active, package_name, plan_expires_at').eq('id', user.id).single();
           if (profileData) {
               setProfile(profileData);
               setIsActive(profileData.is_active);
@@ -99,6 +101,10 @@ export default function EventsPage() {
         </div>
       </div>
     );
+  }
+
+  if (isFreeTrialExpiredProfile(profile)) {
+    return <TrialExpiredLockScreen />;
   }
 
   return (

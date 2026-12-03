@@ -11,6 +11,8 @@ import { toast } from 'react-hot-toast';
 import Link from 'next/link';
 import imageCompression from 'browser-image-compression';
 import QRCode from 'react-qr-code';
+import { isFreeTrialExpiredProfile } from '@/lib/trialGuard';
+import TrialExpiredLockScreen from '@/components/TrialExpiredLockScreen';
 
 export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
@@ -159,6 +161,10 @@ export default function ProfilePage() {
   };
 
   if (loading) return <div className="min-h-screen bg-[#050505] text-white flex items-center justify-center"><Loader2 className="animate-spin text-purple-500" size={32}/></div>;
+
+  if (isFreeTrialExpiredProfile(profile)) {
+    return <TrialExpiredLockScreen />;
+  }
 
   return (
     <div className="min-h-screen bg-[#050505] text-white font-sans selection:bg-purple-500 selection:text-white relative overflow-hidden pb-20">

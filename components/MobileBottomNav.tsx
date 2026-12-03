@@ -1,14 +1,47 @@
 'use client';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LayoutDashboard, PlayCircle, Calendar, User } from 'lucide-react';
+import { supabase } from '@/lib/supabaseClient';
+import { isFreeTrialExpiredProfile } from '@/lib/trialGuard';
 
 export default function MobileBottomNav() {
   const pathname = usePathname();
+  const [isTrialExpired, setIsTrialExpired] = useState(false);
 
   // 🚨 Only show this nav on internal app pages, hide on public pages!
-  const hiddenPages = ['/', '/login', '/register', '/admin'];
-  if (hiddenPages.includes(pathname)) return null;
+  const hiddenPages = ['/', '/login', '/register', '/admin', '/checkout'];
+  const isHiddenRoute = hiddenPages.includes(pathname);
+
+  useEffect(() => {
+    if (isHiddenRoute) return;
+    let isMounted = true;
+
+    const checkTrialStatus = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!isMounted || !user) {
+        if (isMounted) setIsTrialExpired(false);
+        return;
+      }
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('package_name, plan_expires_at')
+        .eq('id', user.id)
+        .single();
+
+      if (isMounted) {
+        setIsTrialExpired(isFreeTrialExpiredProfile(profile));
+      }
+    };
+
+    checkTrialStatus();
+    return () => {
+      isMounted = false;
+    };
+  }, [pathname, isHiddenRoute]);
+
+  if (isHiddenRoute || isTrialExpired) return null;
 
   const navItems = [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },

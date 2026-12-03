@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { PlayCircle, Lock, ArrowLeft, Star, ShieldCheck, Zap, Youtube, CheckCircle2, ChevronDown, Clock } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
+import { isFreeTrialExpiredProfile } from '@/lib/trialGuard';
+import TrialExpiredLockScreen from '@/components/TrialExpiredLockScreen';
 
 export default function Courses() {
   const [modules, setModules] = useState<any[]>([]);
@@ -160,6 +162,10 @@ export default function Courses() {
         </nav>
       </div>
     );
+  }
+
+  if (isFreeTrialExpiredProfile(userProfile)) {
+    return <TrialExpiredLockScreen />;
   }
 
   let userBadgeName = 'Free Trial';
