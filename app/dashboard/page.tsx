@@ -876,14 +876,15 @@ export default function Dashboard() {
                 {/* 🌟 PRIME STORE MERCH AFFILIATE CARD */}
                 {(() => {
                     const pkg = (profile?.package_name || '').toLowerCase();
-                    const isVerified = isApproved && !isPending;
+                    const isVerified = isApproved && !isPending && !isFreeTrialExpired;
                     const isPro = isVerified && pkg.includes('pro');
                     const isStarter = isVerified && pkg.includes('starter');
+                    const isActiveFreeTrial = isVerified && pkg === 'free';
 
                     return (
                         <div className="p-6 md:p-8 rounded-3xl bg-white/[0.03] backdrop-blur-xl border border-white/10 mb-12 relative overflow-hidden shadow-2xl">
                             <div className="absolute -top-24 -right-24 w-64 h-64 bg-purple-600/15 rounded-full blur-3xl pointer-events-none"></div>
-                            {isPending || !isApproved ? (
+                            {isPending || !isApproved || isFreeTrialExpired ? (
                                 <div className="flex flex-col items-center justify-center text-center py-4 relative z-10">
                                     <div className="p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-full text-yellow-400 mb-3">
                                         <Lock size={24} />
@@ -909,9 +910,13 @@ export default function Dashboard() {
                                                 <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-purple-500/15 border border-purple-500/40 text-purple-300">
                                                     3% Commission Active
                                                 </span>
+                                            ) : isActiveFreeTrial ? (
+                                                <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-blue-500/15 border border-blue-500/40 text-blue-300">
+                                                    1% Commission Active
+                                                </span>
                                             ) : (
                                                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-gray-800/80 border border-gray-700 text-gray-300">
-                                                    Free Trial (0% Store Commission)
+                                                    0% Store Commission
                                                 </span>
                                             )}
                                         </div>
@@ -931,6 +936,17 @@ export default function Dashboard() {
                                                     Upgrade to Pro for 6% →
                                                 </button>
                                             </div>
+                                        ) : isActiveFreeTrial ? (
+                                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-300">
+                                                <span>Earn 1% commission on every delivered Prime Store order.</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setPaymentModal({ show: true, pkgName: 'Starter Package', price: 199 })}
+                                                    className="text-xs font-bold text-purple-300 hover:text-purple-200 underline underline-offset-4 transition-colors"
+                                                >
+                                                    Upgrade to Starter (3%) or Pro (6%) →
+                                                </button>
+                                            </div>
                                         ) : (
                                             <p className="text-sm text-gray-400">
                                                 Upgrade to Starter (3%) or Pro (6%) to unlock affiliate links on Prime Store merch.
@@ -939,7 +955,7 @@ export default function Dashboard() {
                                     </div>
 
                                     <div className="w-full md:w-auto shrink-0">
-                                        {isPro || isStarter ? (
+                                        {isPro || isStarter || isActiveFreeTrial ? (
                                             <a
                                                 href={STORE_URL}
                                                 target="_blank"

@@ -5,8 +5,9 @@ import { supabase } from '@/lib/supabaseClient';
 import { 
   ArrowRight, Zap, Shield, Users, Star, CheckCircle, 
   LayoutDashboard, ShieldCheck, Banknote, Clock, PlayCircle, Trophy, TrendingUp,
-  Menu, X, Calendar
+  Menu, X, Calendar, ShoppingBag, ExternalLink
 } from 'lucide-react';
+import { STORE_URL } from '@/lib/storeConfig';
 
 // ✅ IMPORT OUR NEW PREMIUM ANIMATION COMPONENT
 import FadeIn from '@/components/FadeIn';
@@ -56,6 +57,17 @@ export default function Home() {
                 <Link href="/events" className="text-sm font-bold text-gray-300 hover:text-purple-400 transition-colors flex items-center gap-1.5">
                     Live Events <span className="w-1.5 h-1.5 bg-red-500 rounded-full animate-pulse"></span>
                 </Link>
+                <a
+                  href={STORE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm font-bold text-gray-300 hover:text-purple-400 transition-colors flex items-center gap-1.5"
+                >
+                  Prime Store
+                  <span className="px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300">
+                    NEW
+                  </span>
+                </a>
             </div>
 
             <Link href="/dashboard" className="flex items-center gap-2 text-gray-300 hover:text-purple-400 font-medium transition-colors text-sm md:text-base">
@@ -92,6 +104,18 @@ export default function Home() {
                   <Calendar size={20} className="text-blue-500" /> Live Events 
                   <span className="w-2 h-2 bg-red-500 rounded-full animate-pulse ml-auto"></span>
               </Link>
+              <a
+                href={STORE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="p-4 bg-white/5 border border-white/5 rounded-xl text-white font-bold flex items-center gap-3 active:scale-95 transition-transform"
+              >
+                <ShoppingBag size={20} className="text-pink-400" /> Prime Store
+                <span className="ml-auto px-2 py-0.5 text-[10px] font-black uppercase tracking-wider rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300">
+                  NEW
+                </span>
+              </a>
               <Link href="/dashboard" onClick={() => setIsMobileMenuOpen(false)} className="p-4 bg-white/5 border border-white/5 rounded-xl text-white font-bold flex items-center gap-3 active:scale-95 transition-transform">
                   <LayoutDashboard size={20} className="text-green-500" /> Dashboard
               </Link>
@@ -122,7 +146,7 @@ export default function Home() {
           
           <FadeIn delay={0.3} direction="up">
             <p className="text-lg md:text-xl text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
-              Join the fastest-growing community of digital entrepreneurs. Learn high-income skills and earn <span className="text-white font-bold">up to 70% commission</span> plus up to <span className="text-purple-400 font-bold">40% weekly cashback</span> bonuses.
+              Join the fastest-growing community of digital entrepreneurs. Learn high-income digital skills, earn <span className="text-white font-bold">up to 70% referral commission</span>, and build extra income promoting official <span className="text-purple-400 font-bold">Prime Store merch</span>.
             </p>
           </FadeIn>
 
@@ -157,6 +181,10 @@ export default function Home() {
                 <span className="text-white/30">✦</span>
                 <span className="text-white font-bold uppercase tracking-widest text-sm md:text-base flex items-center gap-2">
                   <Clock size={18} className="text-blue-400"/> 24/7 Support
+                </span>
+                <span className="text-white/30">✦</span>
+                <span className="text-white font-bold uppercase tracking-widest text-sm md:text-base flex items-center gap-2">
+                  <ShoppingBag size={18} className="text-pink-400"/> PRIME STORE MERCH
                 </span>
                  <span className="text-white/30">✦</span>
               </div>
@@ -201,6 +229,45 @@ export default function Home() {
           </div>
         </div>
 
+        {/* --- OFFICIAL PRIME STORE PROMO SECTION --- */}
+        <div className="max-w-7xl mx-auto px-6 pb-20">
+          <FadeIn delay={0.1} direction="up" fullWidth>
+            <div className="p-8 md:p-12 rounded-[2rem] bg-white/[0.03] backdrop-blur-xl border border-purple-500/30 shadow-[0_0_50px_rgba(147,51,234,0.12)] relative overflow-hidden">
+              <div className="absolute -top-24 -right-24 w-72 h-72 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
+              <div className="absolute -bottom-24 -left-24 w-72 h-72 bg-blue-600/15 rounded-full blur-3xl pointer-events-none"></div>
+              <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+                <div className="max-w-2xl">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300 text-xs font-extrabold uppercase tracking-wider mb-4">
+                    <ShoppingBag size={14} /> Official Prime Store
+                  </div>
+                  <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight mb-3">
+                    Official Prime Store — Wear &amp; Earn
+                  </h2>
+                  <p className="text-gray-300 text-sm md:text-base leading-relaxed">
+                    Explore oversized streetwear &amp; anime drops. Shop directly or share your partner link to earn 1% (Free Trial), 3% (Starter), or 6% (Pro) commission on every delivered order.
+                  </p>
+                </div>
+                <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto shrink-0">
+                  <a
+                    href={STORE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-7 py-4 bg-white text-black hover:bg-gray-200 font-extrabold text-sm rounded-xl transition-all shadow-lg active:scale-95"
+                  >
+                    Visit Prime Store ↗
+                  </a>
+                  <Link
+                    href="/#pricing"
+                    className="inline-flex items-center justify-center gap-2 px-7 py-4 bg-purple-600/20 hover:bg-purple-600 text-purple-200 hover:text-white border border-purple-500/40 font-bold text-sm rounded-xl transition-all active:scale-95"
+                  >
+                    Join as Partner
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </FadeIn>
+        </div>
+
         {/* --- PRICING / PACKAGES SECTION --- */}
         <div className="max-w-7xl mx-auto px-6 pb-24" id="pricing">
           <FadeIn delay={0.1}>
@@ -231,10 +298,10 @@ export default function Home() {
                  </div>
                  
                  <ul className="text-sm text-gray-400 mb-8 space-y-4 flex-1">
-                     <li className="flex gap-3 items-center"><CheckCircle size={18} className="text-gray-500"/> Dashboard Access</li>
-                     <li className="flex gap-3 items-center"><CheckCircle size={18} className="text-gray-500"/> 50% Delayed Commission</li>
+                     <li className="flex gap-3 items-center"><CheckCircle size={18} className="text-gray-500"/> 40% Commission on Starter &amp; Pro Referrals (0% on Free-to-Free)</li>
+                     <li className="flex gap-3 items-center"><CheckCircle size={18} className="text-gray-500"/> 1% Commission on Prime Store Products</li>
+                     <li className="flex gap-3 items-center"><CheckCircle size={18} className="text-gray-500"/> Valid for 2 Months (Upgrade to keep earning)</li>
                      <li className="flex gap-3 items-center text-gray-600"><CheckCircle size={18} className="text-gray-700"/> No Premium Courses</li>
-                     <li className="flex gap-3 items-center text-gray-600"><CheckCircle size={18} className="text-gray-700"/> No Priority Support</li>
                  </ul>
                  {/* This redirects to your registration page where we will handle the "Free" assignment */}
                  <Link href={isLoggedIn ? "/dashboard" : "/register?plan=free"} className="w-full py-4 bg-gray-800 hover:bg-gray-700 text-white font-bold rounded-xl transition-all text-center shadow-lg active:scale-95">Start for Free</Link>
@@ -379,6 +446,11 @@ export default function Home() {
             <ul className="space-y-2 text-sm text-gray-400">
               <li><Link href="/about" className="hover:text-purple-400 transition-colors">About Us</Link></li>
               <li><Link href="/contact" className="hover:text-purple-400 transition-colors">Contact Us</Link></li>
+              <li>
+                <a href={STORE_URL} target="_blank" rel="noopener noreferrer" className="hover:text-purple-400 transition-colors">
+                  Prime Store
+                </a>
+              </li>
               <li><Link href="/register" className="hover:text-purple-400 transition-colors">Join Now</Link></li>
             </ul>
           </div>
