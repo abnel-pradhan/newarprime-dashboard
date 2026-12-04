@@ -616,18 +616,37 @@ export default function Dashboard() {
                               {notifications.length === 0 ? (
                                   <div className="p-6 text-center text-gray-500 text-sm">No new notifications</div>
                               ) : (
-                                  notifications.map((notif) => (
-                                      <div key={notif.id} className="p-4 border-b border-gray-800/50 hover:bg-white/5 transition-colors flex gap-3">
-                                          <div className={`mt-1 min-w-[30px] h-[30px] rounded-full flex items-center justify-center ${notif.type === 'offer' ? 'bg-green-900/30 text-green-400' : notif.type === 'event' ? 'bg-purple-900/30 text-purple-400' : notif.type === 'alert' ? 'bg-red-900/30 text-red-400' : 'bg-blue-900/30 text-blue-400'}`}>
-                                              {notif.type === 'offer' ? <Percent size={14}/> : notif.type === 'event' ? <Calendar size={14}/> : notif.type === 'alert' ? <AlertCircle size={14}/> : <Info size={14}/>}
+                                  notifications.map((notif) => {
+                                      const rawLink = notif.link?.trim();
+                                      const safeHref = rawLink
+                                          ? /^https?:\/\//i.test(rawLink)
+                                              ? rawLink
+                                              : `https://${rawLink}`
+                                          : null;
+
+                                      return (
+                                          <div key={notif.id} className="p-4 border-b border-gray-800/50 hover:bg-white/5 transition-colors flex gap-3">
+                                              <div className={`mt-1 min-w-[30px] h-[30px] rounded-full flex items-center justify-center ${notif.type === 'offer' ? 'bg-green-900/30 text-green-400' : notif.type === 'event' ? 'bg-purple-900/30 text-purple-400' : notif.type === 'alert' ? 'bg-red-900/30 text-red-400' : 'bg-blue-900/30 text-blue-400'}`}>
+                                                  {notif.type === 'offer' ? <Percent size={14}/> : notif.type === 'event' ? <Calendar size={14}/> : notif.type === 'alert' ? <AlertCircle size={14}/> : <Info size={14}/>}
+                                              </div>
+                                              <div>
+                                                  <h5 className="text-sm font-bold text-gray-200 leading-tight">{notif.title}</h5>
+                                                  <p className="text-xs text-gray-400 mt-1 leading-relaxed">{notif.message}</p>
+                                                  {safeHref && (
+                                                      <a
+                                                          href={safeHref}
+                                                          target="_blank"
+                                                          rel="noopener noreferrer"
+                                                          className="mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-600/20 hover:bg-purple-600/35 border border-purple-500/30 text-purple-300 hover:text-white text-[11px] font-bold transition-colors"
+                                                      >
+                                                          Open Link <ExternalLink size={11} />
+                                                      </a>
+                                                  )}
+                                                  <span className="text-[10px] text-gray-600 mt-2 block">{new Date(notif.created_at).toLocaleDateString()}</span>
+                                              </div>
                                           </div>
-                                          <div>
-                                              <h5 className="text-sm font-bold text-gray-200 leading-tight">{notif.title}</h5>
-                                              <p className="text-xs text-gray-400 mt-1 leading-relaxed">{notif.message}</p>
-                                              <span className="text-[10px] text-gray-600 mt-2 block">{new Date(notif.created_at).toLocaleDateString()}</span>
-                                          </div>
-                                      </div>
-                                  ))
+                                      );
+                                  })
                               )}
                           </div>
                       </div>
