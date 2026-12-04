@@ -61,10 +61,35 @@ export default function Dashboard() {
 
         if (isMounted) setProfile(profileData);
 
-        const { data: notifData } = await supabase.from('notifications').select('*').or(`is_global.eq.true,user_id.eq.${user.id}`).order('created_at', { ascending: false }).limit(10); 
+        const accountCreatedAt = profileData?.created_at || user.created_at;
+        let notifQuery = supabase
+          .from('notifications')
+          .select('*')
+          .or(`is_global.eq.true,user_id.eq.${user.id}`)
+          .order('created_at', { ascending: false })
+          .limit(10);
+
+        if (accountCreatedAt) {
+          notifQuery = notifQuery.gte('created_at', accountCreatedAt);
+        }
+
+        const { data: notifData } = await notifQuery;
         if (isMounted && notifData) {
-            setNotifications(notifData);
-            setUnreadCount(notifData.length);
+            const createdAtMs = accountCreatedAt ? new Date(accountCreatedAt).getTime() : 0;
+            const visibleNotifs = notifData.filter(
+              (n: any) => !createdAtMs || new Date(n.created_at).getTime() >= createdAtMs
+            );
+            setNotifications(visibleNotifs);
+
+            const lastSeenRaw =
+              typeof window !== 'undefined'
+                ? localStorage.getItem(`np_notif_last_seen_${user.id}`)
+                : null;
+            const lastSeenMs = lastSeenRaw ? new Date(lastSeenRaw).getTime() : 0;
+            const unread = lastSeenRaw
+              ? visibleNotifs.filter((n: any) => new Date(n.created_at).getTime() > lastSeenMs).length
+              : visibleNotifs.length;
+            setUnreadCount(unread);
         }
 
         const { data: pendingReq } = await supabase.from('withdrawals').select('id').eq('user_id', user.id).eq('status', 'pending').maybeSingle();
@@ -150,7 +175,21 @@ export default function Dashboard() {
       return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
   };
 
-  const handleNotifClick = () => { setIsNotifOpen(!isNotifOpen); if (!isNotifOpen) setUnreadCount(0); };
+  const handleNotifClick = () => {
+    const opening = !isNotifOpen;
+    setIsNotifOpen(opening);
+    if (opening) {
+      setUnreadCount(0);
+      if (user?.id && typeof window !== 'undefined') {
+        const latestNotifMs = notifications.reduce((max, n) => {
+          const ts = new Date(n.created_at).getTime();
+          return ts > max ? ts : max;
+        }, 0);
+        const seenTimestamp = new Date(Math.max(Date.now(), latestNotifMs)).toISOString();
+        localStorage.setItem(`np_notif_last_seen_${user.id}`, seenTimestamp);
+      }
+    }
+  };
   const showToast = (title: string, message: string, type: 'success' | 'error' | 'info' = 'info') => {
       setNotification({ show: true, title, message, type });
       if (type === 'success') setTimeout(() => setNotification(prev => ({ ...prev, show: false })), 3000);

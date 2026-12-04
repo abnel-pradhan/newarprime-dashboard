@@ -351,16 +351,17 @@ export default function AdminPanel() {
 
   const clickDeleteBroadcast = (broadcast: any) => {
       triggerModal("Delete Broadcast?", "This will remove the notification from everyone's dashboard.", true, async () => {
-          // 🛑 BUG FIX: Delete explicitly by ID instead of string matching
-          const { error } = await supabase
+          const { data, error } = await supabase
             .from('notifications')
             .delete()
-            .eq('id', broadcast.id);
+            .eq('id', broadcast.id)
+            .select();
 
-          if(error){
-            toast.error(error.message);
+          if (error || !data || data.length === 0) {
+            toast.error(error?.message || "Failed to delete notification. Check permissions or try again.");
           } else {
-            toast.success("Broadcast wiped from all accounts.");
+            setPastBroadcasts((prev) => prev.filter((item) => item.id !== broadcast.id));
+            toast.success("Deleted successfully");
             fetchData();
           }
       });
