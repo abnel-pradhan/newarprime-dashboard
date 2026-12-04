@@ -244,7 +244,7 @@ export default function Home() {
                     Official Prime Store — Wear &amp; Earn
                   </h2>
                   <p className="text-gray-300 text-sm md:text-base leading-relaxed">
-                    Explore oversized streetwear &amp; anime drops. Shop directly or share your partner link to earn 1% (Free Trial), 3% (Starter), or 6% (Pro) commission on every delivered order.
+                    Explore oversized streetwear &amp; anime drops. Shop directly or share your partner link to earn up to 10% commission on every delivered order.
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-4 w-full lg:w-auto shrink-0">
